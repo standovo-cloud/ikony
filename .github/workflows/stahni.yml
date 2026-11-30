@@ -1,0 +1,26 @@
+name: Stahni ikony
+on:
+  push:
+    paths: ['.github/workflows/stahni.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          B=https://otisk.online/nastroje/ikony
+          mkdir -p k s
+          for n in facebook instagram linkedin x youtube; do curl -fsSL -o s/$n.png $B/s/$n.png; done
+          for n in phone email web address; do
+            curl -fsSL -o k/$n.png $B/k/$n.png
+            for c in ff5a2a 0a1c2b 000000 6b7280 1d4ed8 0ea5e9 16a34a 0d9488 dc2626 7c3aed ca8a04 db2777; do curl -fsSL -o k/$n-$c.png $B/k/$n-$c.png; done
+          done
+          ls k s | wc -l
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add k s
+          git diff --cached --quiet || (git commit -m "Ikony z otisk.online" && git push)
